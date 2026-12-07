@@ -4119,7 +4119,7 @@ let time = 0, stylePts = 0, streakT = 0, farT = 0, streakM = 1, ringsHit = 0, ne
 let tunG = 99, slowT = 0, timeScale = 1, shake = 0, fovKick = 0, flashV = 0, prox = 99, chuteT = 0, chuteAlt = 0, chuteM = 1, chuteLabel = '';
 let finT = 0, finTier = 0, finKmh = 0, finTime = 0, finNow = false, finShot = -1;
 let best = 0, bestTime = 0, lastLevel = 0, nextTier = 200, treeD = 99;
-const SK = k => MAP === 'cloud' ? k + '_tut1' : k + '_v5'; // 비행 학교는 옛 구름 바다 기록·고스트를 쓰지 않음 // 빛의 계곡 새 코스(9,000m)라 내 기록 새로 시작
+const SK = k => MAP === 'cloud' ? k + '_tut1' : k + '_v6'; // 비행 학교는 옛 구름 바다 기록·고스트를 쓰지 않음 // 정글 나무·집 배치가 바뀐 코스라 내 기록 새로 시작 (_v6)
 const WKF = () => MAP === 'cloud' ? 'dropline_world_cloud' : 'dropline_world'; // 발견한 세계는 코스와 상관없어 옛 키 유지 // v0.2: 두 맵 모두 코스가 길어져 내 기록을 새로 시작
 try { best = +localStorage.getItem(SK('dropline_v3_best')) || 0; bestTime = +localStorage.getItem(SK('dropline_v2_time')) || 0; } catch (e) {}
 /* ---------- 점수: 완주했을 때만. 점수 = 완주 5,000 + 시간 점수 + 파란 링 × 200 + 니어미스 × 100
@@ -5662,7 +5662,7 @@ function updateGhost(s) {
 const WR = { url: 'https://dfpyxfspttolicmclggh.supabase.co/rest/v1/records', key: 'sb_publishable_DjIle71UWxJgdODI8ai8Bw_D-7UPfLS', top: {}, at: {}, raw: {}, ghost: null, map: 'valley', busy: false };
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // v0.2에서 두 맵 모두 코스가 길어져 순위표를 새로 시작 (옛 기록은 'cloud'·'valley'에 남음)
-const wrKey = m => m === 'cloud' ? 'cloud3' : 'valley7'; // 점수 공식에 거리 점수 추가 → 새 순위표
+const wrKey = m => m === 'cloud' ? 'cloud3' : 'valley8'; // 정글 나무·집 배치 변경 → 새 순위표 (valley8)
 async function wrFetch(q, opt = {}) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
   try {
