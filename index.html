@@ -536,6 +536,9 @@
   #oTime{display:contents}#oPts:empty{display:none}
   .rsV.pt{color:var(--a-gold)}
   .rsLbl b{font-weight:400;color:var(--a-mute);letter-spacing:.12em;margin-left:10px}
+  .rsLbl b,.rsLbl em,#finTitle .fnRow em,#finTitle .fnRow span{white-space:nowrap}
+  #over:not(.tutOv) .rsLbl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}#over:not(.tutOv) .rsLbl>*{margin-left:0}
+  @media (max-width:560px){#over:not(.tutOv) .rsLbl{letter-spacing:.14em;gap:8px}#over:not(.tutOv) .rsLbl b{letter-spacing:.04em}#over:not(.tutOv) .rsLbl em{letter-spacing:.1em;padding:2px 7px}}
   .rsK{font-size:11px;letter-spacing:.32em;color:var(--a-gold)}
   .rsV{font:500 36px/1 var(--f-num);margin-top:10px;color:var(--a-ink);white-space:nowrap}
   .rsV small{font:400 14px var(--f-ui);color:var(--a-mute);margin-left:8px}
@@ -7829,7 +7832,7 @@ function cullTick() {
 }
 function frame(now) { try { frameInner(now); } catch (e) { showErr(e); return; } requestAnimationFrame(frame); }
 function frameInner(now) {
-  const rawDt = (now - last) / 1000;
+  const rawDt = Math.max(0, now - last) / 1000; // 첫 프레임: 준비가 오래 걸리면 크롬이 last보다 이른 시각을 줌 (음수면 화면이 하얗게 탐)
   const rdt = Math.min(0.05, rawDt); last = now;
   dynRes(rawDt);
   if (AUTO) { fpsAcc += rawDt; fpsN++; if (fpsAcc > 0.5) { $('stats').dataset.fps = Math.round(fpsN / fpsAcc); $('style').textContent = 'FPS ' + Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; } }
