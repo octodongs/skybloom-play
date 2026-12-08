@@ -413,6 +413,10 @@
   .pop.huge{font-size:44px;color:#fff6dc;letter-spacing:.24em;text-shadow:0 0 24px rgba(134,236,255,.9),0 1px 2px rgba(10,10,30,.6)}
   .pop.good{color:#c9ffe0;font-size:28px}.pop.bad,.pop.red{color:#ffb0a0;font-size:28px;text-shadow:0 0 14px rgba(255,90,70,.7),0 1px 2px rgba(10,10,30,.6)}
   #warn{font:700 26px var(--f-title);letter-spacing:.2em}
+  #oob{top:25%;font-size:17px}#oob b{display:block;font:700 26px var(--f-title);letter-spacing:.12em;margin-bottom:4px}#oob.on b{animation:warnp .3s infinite alternate}#oob.on ~ #tut{opacity:0}
+  #oob b{white-space:nowrap}
+  @media (max-width:560px){#oob{font-size:14px}#oob b{font-size:21px}#oob small{font-size:28px}}
+  @media (max-height:520px){#oob{top:34%}#oob span{display:none}#oob b,#oob small{display:inline-block;font-size:21px;margin:0 6px;vertical-align:baseline}}
   @keyframes warnp{to{color:#ff9a8a;transform:scale(1.06)}}
   #hint{font:400 20px var(--f-title);letter-spacing:.08em}
   #hint small{font:400 13px var(--f-ui);letter-spacing:.04em}
@@ -582,6 +586,9 @@
   #wrBox{margin:22px 0 0;width:100%;border-radius:0;background:rgba(14,16,34,.55);border:1px solid var(--a-gold);text-align:left;box-sizing:border-box}
   #wrBox .wrHead{font:700 16px var(--f-title);letter-spacing:.06em;color:var(--a-gold)}
   .wrForm input{border-radius:0;font-family:var(--f-ui)}
+  #priv{z-index:10}
+  @media (max-height:520px){#priv .card{padding-top:8px;padding-bottom:12px}#priv p{font-size:12.5px;line-height:1.45;margin:2px 0 6px}#priv h2{margin:0 0 4px;font-size:20px}#priv .hSec{margin:4px 0 0}#priv .cStars{display:none}}
+  .wrPriv{font-size:12px;line-height:1.5;color:var(--a-mute);text-align:center}.wrPriv button{background:none;border:0;padding:4px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 
   /* ---- 첫 로딩 ---- */
   #boot{background:radial-gradient(ellipse at 50% 40%,#232650,#12142a 70%)}
@@ -763,7 +770,7 @@
   <div id="altBar"><div id="altFill"></div><div class="tick" style="bottom:20%"><i>3</i></div><div class="tick" style="bottom:40%"><i>6</i></div><div class="tick" style="bottom:60%"><i>10</i></div><div class="tick" style="bottom:80%"><i>15</i></div></div>
 </div>
 <div class="hud" id="warn" data-ko="↑ 기수 들기">↑ Pull up</div>
-<div class="hud" id="oob"></div>
+<div class="hud" id="oob"><b id="oobDir"></b><span id="oobTx"></span><small id="oobN"></small></div>
 <div class="hud" id="hint"></div>
 <div class="hud" id="tut"></div>
 <div id="shieldLbl"></div>
@@ -809,7 +816,7 @@
   <div class="tMenu">
     <div class="mapBtns" id="mapBtns"></div>
     <div class="tSubBtns">
-      <button class="gbtn" id="tHelp" data-ko="게임 설명">How to Play</button><button class="gbtn" id="tWRBtn" data-ko="월드 레코드">World Records</button>
+      <button class="gbtn" id="tHelp" data-ko="게임 설명">How to Play</button><button class="gbtn" id="tWRBtn" data-ko="월드 레코드">World Records</button><button class="gbtn" id="tPriv" data-ko="개인정보">Privacy</button>
     </div>
     <div class="tWR" id="tWR"></div>
     <div class="tMine" id="tMine">
@@ -838,6 +845,19 @@
     <h2 class="gold" data-ko="윙슈트">Wingsuits</h2>
     <div class="sub" id="suitSub"></div>
     <div class="suitBody"><div class="suitList" id="suitList"></div><div class="suitView"><canvas id="suitCv"></canvas><div class="suitName" id="suitName"></div></div></div>
+  </div>
+</div>
+<div class="overlay hidden" id="priv">
+  <div class="card helpCard">
+    <div class="cStars"></div>
+    <h2 class="gold" data-ko="개인정보 안내">Privacy</h2>
+    <div class="hSec" data-ko="순위표에 등록할 때만 보내요">Sent only when you submit a record</div>
+    <p data-ko="등록을 누르면 &lt;b&gt;닉네임, 점수, 시간, 비행 리플레이&lt;/b&gt;가 우리 순위표 서버(Supabase)에 저장되고 모두에게 보여요. 순위표를 보여 주는 데만 써요. 실명이나 연락처는 쓰지 마세요. 등록하지 않아도 게임은 그대로 할 수 있어요.">When you press Submit, your <b>nickname, score, time and flight replay</b> are stored on our leaderboard server (Supabase) and shown to everyone. They are used only for the leaderboard. Please don't use your real name or contact details. You can play without submitting.</p>
+    <div class="hSec" data-ko="진행 상황과 설정">Progress and settings</div>
+    <p data-ko="포인트, 윙슈트, 최고 기록, 설정은 이 브라우저나 게임 사이트 계정에 저장돼요.">Points, wingsuits, best records and settings are saved in this browser or in your game site account.</p>
+    <div class="hSec" data-ko="접속 정보">Connection data</div>
+    <p data-ko="이메일이나 비밀번호는 받지 않아요. 순위표 서버, 글꼴(Google Fonts), 게임 사이트는 연결에 필요한 IP 주소 같은 기본 접속 정보를 받을 수 있어요.">We never ask for an email or password. The leaderboard server, font service (Google Fonts) and game site may receive basic connection data such as your IP address.</p>
+    <button class="tJump small" id="privClose" data-ko="알겠어요!">Got it!</button>
   </div>
 </div>
 <div class="overlay hidden" id="help">
@@ -3452,14 +3472,14 @@ function trailStep(reset) {
 /* ---------- 오디오 ---------- */
 const SFX = { bus: null, send: null, tF: null, tG: null, tP: null };
 let ringCombo = 0, proxPan = 0;
-let AC = null, master, windG, windF, noiseBuf, flutG, lfo, lfoG, bodyF, bodyG, shooG, muted = false;
+let AC = null, master, windG, windF, noiseBuf, flutG, lfo, lfoG, bodyF, bodyG, shooG, muted = false, extMute = false; // extMute: 사이트(CrazyGames)가 소리를 끔 — 게임 안 소리 버튼보다 우선
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)(); AC.onstatechange = () => muteIcon();
     // 마지막 단 리미터: 여러 소리가 겹쳐도 깨지지 않게
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.22;
-    master = AC.createGain(); master.gain.value = 0.8; master.connect(comp); comp.connect(AC.destination);
+    master = AC.createGain(); master.gain.value = extMute ? 0 : 0.8; master.connect(comp); comp.connect(AC.destination);
     // 효과음 버스 + 잔향 (음악과 같은 공간에 녹아들게)
     SFX.bus = AC.createGain(); SFX.bus.gain.value = 0.9; SFX.bus.connect(master);
     const ilen = AC.sampleRate * 1.8, imp2 = AC.createBuffer(2, ilen, AC.sampleRate);
@@ -3576,9 +3596,10 @@ function noise(type) {
 }
 const MUTE_SVG = on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on ? '<path d="M16.5 9a4 4 0 0 1 0 6"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg>`;
 // 브라우저는 첫 클릭·키 입력 전까지 소리를 막음 → 그동안은 꺼진 그림. 첫 입력에 소리를 켜고, 소리 버튼이 첫 클릭이면 끄지 않고 켜기만 함
-const muteIcon = () => { $('mute').innerHTML = MUTE_SVG(!muted && !!AC && AC.state === 'running'); }; muteIcon();
+const muteIcon = () => { $('mute').innerHTML = MUTE_SVG(!muted && !extMute && !!AC && AC.state === 'running'); }; muteIcon();
 function soundBtn() { const was = AC && AC.state === 'running'; initAudio(); if (was || muted) toggleMute(); else muteIcon(); }
 addEventListener('pointerup', e => { if (!AC && !(e.target.closest && e.target.closest('#mute'))) initAudio(); }, true);
+function setExtMute(v) { extMute = !!v; muteIcon(); if (AC && master) master.gain.setTargetAtTime(extMute ? 0 : 0.8, AC.currentTime, 0.03); }
 function toggleMute() { muted = !muted; muteIcon(); if (MUS.bus) MUS.bus.gain.setTargetAtTime(muted ? 0 : MUS.vol, AC.currentTime, 0.05); }
 
 /* ---------- 속도에 따라 쌓이는 음악 ----------
@@ -3698,6 +3719,7 @@ $('ctrlPanel').addEventListener('pointerdown', e => { e.stopPropagation(); if (e
 const keys = {};
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
+  if (!$('priv').classList.contains('hidden')) { if (['Escape', 'Space', 'Enter'].includes(e.code)) { e.preventDefault(); $('priv').classList.add('hidden'); } return; }
   if (!$('wrPanel').classList.contains('hidden')) { if (e.code === 'Escape') $('wrPanel').classList.add('hidden'); return; }
   if (!$('suitPanel').classList.contains('hidden')) { if (e.code === 'Escape') $('suitPanel').classList.add('hidden'); return; }
   if (!$('ctrlPanel').classList.contains('hidden')) { if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') closeCtrl(); return; }
@@ -3806,6 +3828,9 @@ $('wrClose').addEventListener('click', e => { e.stopPropagation(); $('wrPanel').
 $('suitClose').addEventListener('click', e => { e.stopPropagation(); $('suitPanel').classList.add('hidden'); });
 $('suitPanel').addEventListener('click', e => { if (e.target.id === 'suitPanel') $('suitPanel').classList.add('hidden'); });
 $('wrPanel').addEventListener('click', e => { if (e.target === $('wrPanel')) $('wrPanel').classList.add('hidden'); });
+$('tPriv').addEventListener('click', () => $('priv').classList.remove('hidden'));
+$('privClose').addEventListener('click', e => { e.stopPropagation(); $('priv').classList.add('hidden'); });
+$('priv').addEventListener('click', e => { if (e.target.id === 'priv') $('priv').classList.add('hidden'); });
 $('helpClose').addEventListener('click', () => $('help').classList.add('hidden'));
 $('help').addEventListener('click', e => { if (e.target.id === 'help') $('help').classList.add('hidden'); });
 $('homeBtn').addEventListener('click', () => goTitle());
@@ -5195,16 +5220,13 @@ function predictLanding(inY, deployNow, step) {
 }
 let lastInp = { x: 0, y: 0 }, pullOn = false, stallT = 0, stallVy = 0; // stallT>0: 속도를 잃고(0) 떨어지는 중 — 조종 불가, 땅에 닿으면 추락
 const CLIMB = Object.assign({ k: 55, boost: 45 }, (window.__TUNE && window.__TUNE.climb) || {}); // 오를 때 감속 세기
-// 부스터: 출발하자마자 5초 동안 500km/h. 길(DEMO: 기둥을 피해 가는 부드러운 길)을 따라 저절로 날고, 그동안은 부딪히지 않으며 링도 속도를 바꾸지 않음. 좌우로 살짝 비킬 수 있음
+// 부스터: 출발하자마자 5초 동안 속도만 500km/h로. 조종은 평소와 똑같고, 부딪히면 추락(산 보호막이 있을 때만 막음). 그동안 링은 속도를 바꾸지 않음
 const BOOSTER = { T: 5, v: 500 / 3.6 }; let boosterT = 0;
-function boosterStart() { boosterT = BOOSTER.T; shieldT = BOOSTER.T + 1.2; popup(tr('BOOSTER! 500 KM/H', '부스터! 500km/h'), 'huge'); noise('whoosh'); flash(0.4, '#ffe9b0'); fovKick = 22; shake = Math.max(shake, 0.6); }
-function boosterStep(dt, inp) {
-  boosterT = Math.max(0, boosterT - dt); const R = DEMO, at = -P.pos.z + P.speed * 0.55; let i = 0; while (i < R.length - 9 && -R[i + 3] < at) i += 9;
-  const dz = Math.max(20, P.pos.z - R[i + 3]), yw = Math.atan2(P.pos.x - R[i + 1] - inp.x * 16, dz), g = hgt(R[i + 1], R[i + 3]), py = Math.min(R[i + 2], g + 22) + 3 + inp.y * 6, k = 1 - Math.exp(-5 * dt);
-  P.yr = 0; const y0 = P.yaw; P.yaw = clamp(lerp(P.yaw, yw, k), -1.2, 1.2); P.bank = lerp(P.bank, clamp((P.yaw - y0) / Math.max(dt, 1e-3) * 0.9, -0.8, 0.8), 1 - Math.exp(-5 * dt));
-  const up = smooth(0, 0.5, BOOSTER.T - boosterT); P.pitch = lerp(P.pitch, clamp(Math.atan2(py - P.pos.y + 9 * dz / P.speed, dz), -0.7, 0.35), 1 - Math.exp(-6 * dt));
-  P.speed = lerp(Math.max(P.speed, 50), BOOSTER.v, 1 - Math.exp(-(4 + 6 * up) * dt)); P.boost = Math.min(95, Math.max(0, P.speed - 44)); P.base = P.speed - P.boost; // 끝나면 부스트가 서서히 빠지며 보통 비행으로 이어짐
-  shieldT = Math.max(shieldT, 1.2); fovKick = Math.max(fovKick, 9);
+function boosterStart() { boosterT = BOOSTER.T; P.spB = 0; popup(tr('BOOSTER! 500 KM/H', '부스터! 500km/h'), 'huge'); noise('whoosh'); flash(0.4, '#ffe9b0'); fovKick = 22; shake = Math.max(shake, 0.6); }
+function boosterStep(dt) {
+  boosterT = Math.max(0, boosterT - dt); const up = smooth(0, 1, BOOSTER.T - boosterT);
+  P.speed = lerp(Math.max(P.spB || 0, P.speed), BOOSTER.v, 1 - Math.exp(-(1.5 + 6 * up) * dt)); P.spB = boosterT > 0 ? P.speed : 0; P.boost = Math.min(95, Math.max(0, P.speed - 44)); P.base = P.speed - P.boost; // 끝나면 부스트가 서서히 빠지며 보통 비행으로 이어짐
+  fovKick = Math.max(fovKick, 9);
 }
 function update(dt) {
   if (phase === 'finale') return finaleStep(dt);
@@ -5216,8 +5238,6 @@ function update(dt) {
     P.pitch = lerp(P.pitch, -1.25, 1 - Math.exp(-2.5 * dt)); P.bank = lerp(P.bank, Math.sin(stallT * 5) * 0.5, 1 - Math.exp(-4 * dt));
     P.hs = lerp(P.hs, 2, 1 - Math.exp(-1.5 * dt)); P.vy = stallVy; P.speed = Math.hypot(P.hs, P.vy); P.boost = 0; P.base = 0;
     time += dt;
-  } else if (phase === 'fly' && boosterT > 0) {
-    boosterStep(dt, inp); P.hs = P.speed * Math.cos(P.pitch); P.vy = P.speed * Math.sin(P.pitch) - 9; time += dt;
   } else if (phase === 'fly') {
     const turn = 1.75 * clamp(55 / P.speed, 0.45, 1.0);
     // 회전 속도를 짧게 부드럽게 따라가게 해서, 살짝 누르면 살짝만 돈다
@@ -5229,7 +5249,7 @@ function update(dt) {
     P.bank = lerp(P.bank, -ix * 0.95, 1 - Math.exp(-5 * dt));
     P.base = clamp(P.base + (-Math.sin(P.pitch) * (P.pitch > 0 ? CLIMB.k : 25) - (P.base - 38) * 0.08) * dt, 0, 125); // 오르면 크게 감속(계속 오르면 0까지)
     P.boost = Math.max(0, P.boost - (P.boost * TUNE.decay + TUNE.decayC + Math.max(0, Math.sin(P.pitch)) * CLIMB.boost) * dt); // 부스트는 몇 초에 걸쳐 서서히 사라짐 (오르면 더 빨리)
-    P.speed = P.base + P.boost;
+    P.speed = P.base + P.boost; if (boosterT > 0) boosterStep(dt);
     if (window.__spd) { const k = P.speed * 3.6, w = window.__spd; w.max = Math.max(w.max, k); w.n++; for (let i = 1; i < 4; i++) if (k >= TIER_KMH[i]) w.t[i] += dt; }
     P.hs = P.speed * Math.cos(P.pitch);
     P.vy = P.speed * Math.sin(P.pitch) - 9;
@@ -5378,10 +5398,12 @@ function update(dt) {
   // 코스 이탈: 너무 높이 날거나 계곡 밖으로 나가면 경고 후 실패
   if (state === 'play' && phase === 'fly') {
     const ob = oobLimits(), xc = MAP === 'cloud' && CLOUD_RT ? CLOUD_RT.x(P.pos.z) : cx(P.pos.z), yc = MAP === 'cloud' && CLOUD_RT ? CLOUD_RT.y(P.pos.z) : floorY(s);
-    const off = Math.abs(P.pos.x - xc) > (MAP === 'valley' && jungleM(s) > 0.5 ? JUNGLE_W + 10 : MAP === 'valley' && plainM(s) > 0.5 ? PLAIN.w + 15 : MAP === 'valley' && caveM(s) > 0.5 ? 16 + vWidth(s) + 22 : ob.lat) || P.pos.y - yc > (MAP !== 'valley' ? ob.alt : jungleM(s) > 0.5 ? GIANT.ceil : plainM(s) > 0.5 ? PLAIN.ceil : s < SEC.tun0 - 100 && s > 300 ? 54 : ob.alt); /* 숲·정글·마지막 숲은 장애물 위로 넘어가지 못하게 낮게 */
+    const offX = Math.abs(P.pos.x - xc) > (MAP === 'valley' && jungleM(s) > 0.5 ? JUNGLE_W + 10 : MAP === 'valley' && plainM(s) > 0.5 ? PLAIN.w + 15 : MAP === 'valley' && caveM(s) > 0.5 ? 16 + vWidth(s) + 22 : ob.lat), offY = P.pos.y - yc > (MAP !== 'valley' ? ob.alt : jungleM(s) > 0.5 ? GIANT.ceil : plainM(s) > 0.5 ? PLAIN.ceil : s < SEC.tun0 - 100 && s > 300 ? 54 : ob.alt), off = offX || offY; /* 숲·정글·마지막 숲은 장애물 위로 넘어가지 못하게 낮게 */
     oobT = off ? oobT + dt : Math.max(0, oobT - dt * 2);
     const ow = $('oob'); ow.classList.toggle('on', off);
-    if (off) ow.innerHTML = tr('Back to the course!', '코스로 돌아오세요!') + `<small>${Math.max(0, OOB_T - oobT).toFixed(1)}</small>`;
+    if (off) { // 남은 시간과 꺾을 쪽 (옆으로 벗어남: 왼쪽·오른쪽, 너무 높음: 아래)
+      const left = P.pos.x > xc, t = !offX ? tr('↓ Dive', '↓ 아래로 내려가기') : left ? (offY ? tr('↙ Left and down', '↙ 왼쪽 아래로') : tr('← Turn left', '← 왼쪽으로 꺾기')) : offY ? tr('Right and down ↘', '오른쪽 아래로 ↘') : tr('Turn right →', '오른쪽으로 꺾기 →');
+      const set = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; }; set('oobDir', t); set('oobTx', tr('Back to the course!', '코스로 돌아오세요!')); set('oobN', Math.max(0, OOB_T - oobT).toFixed(1)); }
     if (oobT > OOB_T) { ow.classList.remove('on'); oobT = 0; return crash(tr('You flew off the course.', '코스를 벗어났어요.'), true); }
   } else $('oob').classList.remove('on');
   const canChute = false;
@@ -5837,12 +5859,11 @@ function updateShieldFx(dt, s) {
   const t = performance.now() * 0.001, left = SHIELD_END - s;
   bubbleU.uTime.value = t * 2;
   const ending = shields > 0 && left < 150 && !shieldKeep;
-  const bo = boosterT > 0;
-  let a = bo ? 0.12 : shieldT > 0 ? 0.9 + 0.6 * Math.abs(Math.sin(t * 20)) : ending ? 0.25 + 0.35 * Math.abs(Math.sin(t * 9)) : 0.55;
+  let a = shieldT > 0 ? 0.9 + 0.6 * Math.abs(Math.sin(t * 20)) : ending ? 0.25 + 0.35 * Math.abs(Math.sin(t * 9)) : 0.55;
   if (shieldPop > 0) { shieldPop -= dt; a = shieldPop * 2; bubble.scale.set(1.35, 0.75, 1.25).multiplyScalar(1 + (0.5 - shieldPop) * 2.5); }
   else bubble.scale.set(1.35, 0.75, 1.25);
   bubbleU.uAlpha.value = a;
-  bubbleU.uCol.value.setHex(boosterT > 0 ? 0xffd98a : shieldT > 0 ? 0xffffff : 0x8ff4ff);
+  bubbleU.uCol.value.setHex(shieldT > 0 ? 0xffffff : 0x8ff4ff);
   bubble.position.copy(P.pos); bubble.rotation.copy(jumper.rotation);
   orbs.forEach((o, i) => {
     o.visible = i < shields;
@@ -6411,7 +6432,7 @@ function wrOffer(map, score, time, R, info) {
     let nm = ''; try { nm = localStorage.getItem('skybloom_name') || ''; } catch (e) {}
     if (rank > 10 || state !== 'over' || (nm && rows.some(x => x.name === nm && x.score >= Math.round(score)))) return;
     box.innerHTML = `<div class="wrHead">🏆 ${tr(`World rank #${rank}!`, `세계 ${rank}위 기록이에요!`)}</div>
-      <div class="wrForm"><input id="wrName" maxlength="16" placeholder="${tr('Nickname', '닉네임')}" value="${escH(nm)}"><button class="sbtn" id="wrSend">${tr('Submit', '등록')}</button></div><div class="wrMsg" id="wrMsg"></div>`;
+      <div class="wrForm"><input id="wrName" maxlength="16" placeholder="${tr('Nickname', '닉네임')}" value="${escH(nm)}"><button class="sbtn" id="wrSend">${tr('Submit', '등록')}</button></div><div class="wrMsg" id="wrMsg"></div><div class="wrPriv">${tr('Your nickname, score and replay will be stored and shown publicly.', '닉네임·점수·리플레이가 저장되고 모두에게 보여요.')} <button id="wrPriv">${tr('Privacy', '개인정보 안내')}</button></div>`;
     box.className = '';
     const send = () => {
       const name = $('wrName').value.trim().slice(0, 16); if (!name || WR.busy) { $('wrName').focus(); return; }
@@ -6425,7 +6446,7 @@ function wrOffer(map, score, time, R, info) {
         }).catch(e => { $('wrMsg').innerHTML = tr('Could not submit. Please try again.', '등록하지 못했어요. 다시 시도해 주세요.') + `<br><small style="opacity:.6">${escH(String(e && (e.message || e.name) || ''))}</small>`; $('wrSend').disabled = false; })
         .finally(() => { WR.busy = false; });
     };
-    $('wrSend').addEventListener('click', send);
+    $('wrSend').addEventListener('click', send); $('wrPriv').addEventListener('click', e => { e.stopPropagation(); $('priv').classList.remove('hidden'); });
     $('wrName').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') send(); });
   }).catch(() => {});
 }
