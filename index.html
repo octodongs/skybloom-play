@@ -4771,7 +4771,7 @@ function worldBadge() {
   return maxLevel > 0 ? `<span class="${isNew ? 'newworld' : 'muted'}">${isNew ? tr('New world! ', '새 세계 발견! ') : tr('World reached · ', '도달한 세계 · ')}${TIER_NAME[maxLevel]}</span>` : '';
 }
 let assist = !landedEver, shields = 0, shieldT = 0, tutStep = -1, tutT = 0, redTip = 0, clrNow = 99;
-let ghostData = null;
+let ghostData = null; // 내 최고 기록(시간·구간 기록·리플레이). 이름은 옛 고스트에서 온 것 — 비행 중에 보이는 고스트는 없앰
 try { ghostData = JSON.parse(localStorage.getItem(SK('dropline_v2_ghost')) || 'null'); if (!ghostData || ghostData.v !== 3) ghostData = null; } catch (e) {}
 function loadRecords() {
   best = bestTime = worldEver = farEver = 0; ghostData = null;
@@ -4781,7 +4781,7 @@ function loadRecords() {
     ghostData = JSON.parse(localStorage.getItem(SK('dropline_v2_ghost')) || 'null'); if (!ghostData || ghostData.v !== 3) ghostData = null;
   } catch (e) {}
 }
-let runT = 0, recT = -1, rec = [], splits = [], cpIdx = 0, gIdx = 0, splitShowT = 0;
+let runT = 0, recT = -1, rec = [], splits = [], cpIdx = 0, splitShowT = 0;
 const camOff = new THREE.Vector3(), fwd = new THREE.Vector3();
 function fmt(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); }
 function showBest() {
@@ -4810,7 +4810,7 @@ function resetGame() {
   worldLevel = 0; maxLevel = 0; worldT = 0; rev.r1 = rev.r2 = 1e5; oobT = 0;
   // 다시 시작하면 이전 피날레 단계에서 서서히 내려오지 않고 바로 0단계로
   try { skyT = 0; skyDrawn = -1; waveT = -1; GLOW.uWaveR.value = 1e5; GLOW.uMask.value = 0; treeAmt = -1; treeFull = false; } catch (e) {}
-  runT = 0; recT = -1; rec = []; splits = []; cpIdx = 0; gIdx = 0; splitShowT = 0;
+  runT = 0; recT = -1; rec = []; splits = []; cpIdx = 0; splitShowT = 0;
   $('splitBox').className = ''; HELM.a = 0;
   pillars.forEach(p => { p.done = false; p.min = 1e9; });
   arches.forEach(a => { a.done = false; }); stals.forEach(st => { st.done = false; st.min = 1e9; }); logs.forEach(l => { l.done = false; l.min = 1e9; }); nmLogT = 0;
@@ -5382,7 +5382,6 @@ function update(dt) {
     rec.push(+runT.toFixed(2), +P.pos.x.toFixed(2), +P.pos.y.toFixed(2), +P.pos.z.toFixed(2),
       +jumper.rotation.x.toFixed(3), +jumper.rotation.y.toFixed(3), +jumper.rotation.z.toFixed(3), +P.speed.toFixed(1), phase === 'finale' ? 2 : 0);
   }
-  updateGhost(s); // 고스트는 내 기록 하나만 (세계 1위 고스트는 꺼 둠, 나중에 고스트 선택 기능에서 다시 사용)
 
   // HUD
   setT('timer', fmt(time));
@@ -6286,31 +6285,8 @@ async function loadSharedReplay(id) {
   } catch (e) { clearTimeout(timer); fail(tr('Could not load the replay.', '리플레이를 불러오지 못했어요.')); }
 }
 
-/* ---------- 고스트 ---------- */
-const ghost = makeJumper();
-const gMat = new THREE.MeshBasicMaterial({ color: 0x9ff4ff, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
-const gLine = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 });
-const gSkin = gMat.clone(); gSkin.skinning = true;
-ghost.traverse(o => { if (o.isSkinnedMesh) o.material = gSkin; else if (o.isMesh) o.material = gMat; else if (o.isLineSegments) o.material = gLine; });
-ghost.visible = false; scene.add(ghost);
-function updateGhost(s) {
-  if (!ghostData || !ghostData.rec || state !== 'play') { ghost.visible = false; return; }
-  const R = ghostData.rec, n = R.length / REC;
-  while (gIdx < n - 2 && R[(gIdx + 1) * REC] <= runT) gIdx++;
-  if (runT > R[(n - 1) * REC]) { ghost.visible = false; return; }
-  const a = gIdx * REC, b = a + REC, t0 = R[a], t1 = R[b], f = clamp((runT - t0) / Math.max(0.001, t1 - t0), 0, 1);
-  ghost.position.set(lerp(R[a + 1], R[b + 1], f), lerp(R[a + 2], R[b + 2], f), lerp(R[a + 3], R[b + 3], f));
-  const gChute = R[a + 8] > 0.5;
-  ghost.rotation.set(gChute ? 0 : lerp(R[a + 4], R[b + 4], f), lerp(R[a + 5], R[b + 5], f), lerp(R[a + 6], R[b + 6], f) * (gChute ? 0.35 : 1));
-  setChuteBody(ghost, gChute, runT, 0);
-  ghost.visible = true;
-  if (phase === 'fly') {
-    const gap = Math.round(s - (-ghost.position.z));
-  }
-}
-
-/* ---------- 월드 레코드 (Supabase): 맵별 Top 10 · 닉네임 등록 · 1위 고스트 · 타이틀 1위 ---------- */
-const WR = { url: 'https://dfpyxfspttolicmclggh.supabase.co/rest/v1/records', key: 'sb_publishable_DjIle71UWxJgdODI8ai8Bw_D-7UPfLS', top: {}, at: {}, raw: {}, ghost: null, map: 'valley', busy: false };
+/* ---------- 월드 레코드 (Supabase): 맵별 Top 10 · 닉네임 등록 · 타이틀 1위 ---------- */
+const WR = { url: 'https://dfpyxfspttolicmclggh.supabase.co/rest/v1/records', key: 'sb_publishable_DjIle71UWxJgdODI8ai8Bw_D-7UPfLS', top: {}, at: {}, map: 'valley', busy: false };
 const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // v0.2에서 두 맵 모두 코스가 길어져 순위표를 새로 시작 (옛 기록은 'cloud'·'valley'에 남음)
 const wrKey = m => m === 'cloud' ? 'cloud3' : 'valley9'; // 동굴 돌기둥이 생겨 길이 바뀜 → 새 순위표 (valley9)
@@ -6326,7 +6302,6 @@ async function wrTop(map, force) {
   if (!force && WR.top[map] && performance.now() - WR.at[map] < 60000) return WR.top[map];
   const rows = await wrFetch(`?select=id,name,score,time_ms,created_at&map=eq.${wrKey(map)}&order=score.desc,time_ms.asc&limit=10`);
   WR.top[map] = rows; WR.at[map] = performance.now();
-  if (WR.ghostOn && rows[0] && (!WR.raw[map] || WR.raw[map].id !== rows[0].id)) wrFetch(`?select=replay&id=eq.${rows[0].id}`).then(r => { if (r[0] && r[0].replay) WR.raw[map] = { id: rows[0].id, name: rows[0].name, code: r[0].replay }; }).catch(() => {});
   return rows;
 }
 const wrRank = (rows, score, ms) => 1 + rows.filter(r => r.score > score || (r.score === score && r.time_ms < ms)).length;
@@ -6390,26 +6365,6 @@ function wrOffer(map, score, time, R, info) {
     $('wrSend').addEventListener('click', send);
     $('wrName').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') send(); });
   }).catch(() => {});
-}
-// 세계 1위 고스트 (금빛)
-const wghost = makeJumper();
-const wgMat = new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }), wgSkin = wgMat.clone(); wgSkin.skinning = true;
-wghost.traverse(o => { if (o.isSkinnedMesh) o.material = wgSkin; else if (o.isMesh) o.material = wgMat; });
-wghost.visible = false; scene.add(wghost);
-let wgIdx = 0;
-function updateWRGhost() {
-  const raw = WR.raw[MAP], me = (() => { try { return localStorage.getItem('skybloom_name') || ''; } catch (e) { return ''; } })();
-  if (state !== 'play' || !raw || (me && raw.name === me)) { wghost.visible = false; return; }
-  if (!WR.ghost || WR.ghost.id !== raw.id || WR.ghost.map !== MAP) { const d = decodeReplay(raw.code); WR.ghost = d ? { id: raw.id, map: MAP, name: raw.name, R: d.R } : { id: raw.id, map: MAP, R: null }; wgIdx = 0; }
-  const R = WR.ghost.R; if (!R) { wghost.visible = false; return; }
-  const n = R.length / REC;
-  if (runT < 0.05) wgIdx = 0;
-  while (wgIdx < n - 2 && R[(wgIdx + 1) * REC] <= runT) wgIdx++;
-  if (runT > R[(n - 1) * REC]) { wghost.visible = false; return; }
-  const a = wgIdx * REC, b = a + REC, f = clamp((runT - R[a]) / Math.max(0.001, R[b] - R[a]), 0, 1);
-  wghost.position.set(lerp(R[a + 1], R[b + 1], f), lerp(R[a + 2], R[b + 2], f), lerp(R[a + 3], R[b + 3], f));
-  wghost.rotation.set(lerp(R[a + 4], R[b + 4], f), lerp(R[a + 5], R[b + 5], f), lerp(R[a + 6], R[b + 6], f));
-  setChuteBody(wghost, false, runT, 0); wghost.visible = true;
 }
 
 try { wrTitle(); } catch (e) {}
@@ -8050,7 +8005,7 @@ function updateBlob() {
   }
 }
 function warmup() {
-  const objs = [...blossomMeshes, petals.m, spores.m, ...islands.map(o => o.g), ...spirits.map(r => r.m), stars, aurora, bubble, ...orbs, canopy, guideLine, ghost, shards, dust, crowns, vines];
+  const objs = [...blossomMeshes, petals.m, spores.m, ...islands.map(o => o.g), ...spirits.map(r => r.m), stars, aurora, bubble, ...orbs, canopy, guideLine, shards, dust, crowns, vines];
   const vis = objs.map(o => o.visible);
   objs.forEach(o => o.visible = true);
   try { renderer.compile(scene, camera); } catch (e) {}
